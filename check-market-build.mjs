@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { constants, copyFileSync, lstatSync, mkdirSync, readFileSync, readdirSync, unlinkSync } from 'node:fs';
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const instruments = JSON.parse(read('market-symbols.json'));
@@ -26,3 +26,31 @@ if (!read('index.html').includes('data-market-display')) {
 }
 
 console.log(`Validated ${seen.size} embedded market instruments`);
+
+const publicFiles = [
+  '404.html',
+  'index.html',
+  'login.html',
+  'logo.png',
+  'success.html',
+  'TradeYounes_EA.ex5',
+  'market-display.js',
+  'market-symbols.json',
+];
+const output = new URL('./dist/', import.meta.url);
+mkdirSync(output, { recursive: true });
+if (!lstatSync(new URL('./dist', import.meta.url)).isDirectory()) {
+  throw new Error('The static output must be a real directory');
+}
+for (const entry of readdirSync(output, { withFileTypes: true })) {
+  if (!entry.isFile() || !publicFiles.includes(entry.name)) {
+    throw new Error('Unexpected entry in static output. Build in a clean directory.');
+  }
+  unlinkSync(new URL(entry.name, output));
+}
+for (const file of publicFiles) {
+  const source = new URL(file, import.meta.url);
+  if (!lstatSync(source).isFile()) throw new Error(`Expected a regular public asset: ${file}`);
+  copyFileSync(source, new URL(file, output), constants.COPYFILE_EXCL);
+}
+console.log(`Prepared ${publicFiles.length} public assets in dist`);

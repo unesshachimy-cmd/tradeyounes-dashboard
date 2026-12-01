@@ -1,5 +1,6 @@
 {
   "buildCommand": "node check-market-build.mjs",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",
