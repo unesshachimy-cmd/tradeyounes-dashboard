@@ -1,0 +1,42 @@
+[
+  {
+    "symbol": "XAUUSD",
+    "title": "Gold",
+    "proName": "OANDA:XAUUSD"
+  },
+  {
+    "symbol": "XAGUSD",
+    "title": "Silver",
+    "proName": "OANDA:XAGUSD"
+  },
+  {
+    "symbol": "EURUSD",
+    "title": "EUR/USD",
+    "proName": "FX:EURUSD"
+  },
+  {
+    "symbol": "GBPUSD",
+    "title": "GBP/USD",
+    "proName": "FX:GBPUSD"
+  },
+  {
+    "symbol": "USDJPY",
+    "title": "USD/JPY",
+    "proName": "FX:USDJPY"
+  },
+  {
+    "symbol": "GBPJPY",
+    "title": "GBP/JPY",
+    "proName": "FX:GBPJPY"
+  },
+  {
+    "symbol": "EURJPY",
+    "title": "EUR/JPY",
+    "proName": "FX:EURJPY"
+  },
+  {
+    "symbol": "AUDUSD",
+    "title": "AUD/USD",
+    "proName": "FX:AUDUSD"
+  }
+]
