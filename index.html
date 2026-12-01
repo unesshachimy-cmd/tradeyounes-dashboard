@@ -28,11 +28,17 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 ::-webkit-scrollbar-track{background:var(--bg);}
 ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px;}
 
-/* TICKER */
-#ticker-wrap{height:40px;overflow:hidden;border-bottom:1px solid var(--border);background:var(--bg2);}
+/* MARKET DISPLAY */
+.market-meta{display:grid;gap:5px;font-size:12px;color:var(--text2);line-height:1.5;}
+.market-meta a{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+.market-symbols{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:8px;}
+.market-symbols li{display:grid;gap:4px;padding:10px;border:1px solid var(--border);border-radius:8px;}
+.market-symbols strong{font:500 12px 'DM Mono',monospace;letter-spacing:.04em;}
+.market-symbols span{color:var(--text2);font-size:11px;}
+.market-feed{min-width:0;overflow:hidden;border-radius:8px;}
 
 /* LAYOUT */
-.app{display:flex;height:calc(100vh - 40px);}
+.app{display:flex;height:100vh;height:100dvh;}
 
 /* SIDEBAR */
 .sidebar{width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;transition:transform 0.3s ease;}
@@ -305,7 +311,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 /* RESPONSIVE */
 @media(max-width:1024px){.stats-grid{grid-template-columns:repeat(2,1fr);}.plans-grid{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:768px){
-  .sidebar{position:fixed;top:40px;left:0;bottom:0;z-index:45;transform:translateX(-100%);}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:45;transform:translateX(-100%);}
   .sidebar.open{transform:translateX(0);}
   .sb-ov.open{display:block;}
   .hamburger{display:flex;}
@@ -329,16 +335,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 </style>
 </head>
 <body>
-
-<!-- TICKER -->
-<div id="ticker-wrap">
-<div class="tradingview-widget-container">
-<div class="tradingview-widget-container__widget"></div>
-<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-{"symbols":[{"proName":"OANDA:XAUUSD","title":"Gold"},{"proName":"OANDA:XAGUSD","title":"Silver"},{"proName":"OANDA:EURUSD","title":"EUR/USD"},{"proName":"OANDA:GBPUSD","title":"GBP/USD"},{"proName":"OANDA:USDJPY","title":"USD/JPY"},{"proName":"OANDA:GBPJPY","title":"GBP/JPY"},{"proName":"OANDA:AUDUSD","title":"AUD/USD"}],"showSymbolLogo":false,"colorTheme":"dark","isTransparent":true,"displayMode":"adaptive","locale":"en"}
-</script>
-</div>
-</div>
 
 <div class="sb-ov" id="sbOv" onclick="closeSB()"></div>
 
@@ -425,9 +421,18 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
           <div id="dashLatest"></div>
         </div>
         <div>
-          <div class="card">
-            <div class="ch"><span class="ct" data-i18n="ttl_market">Market Overview</span><span class="live-badge"><div class="live-dot"></div>LIVE</span></div>
-            <div class="cb" id="mktOv"></div>
+          <div class="card" data-market-display>
+            <div class="ch"><span class="ct" data-i18n="ttl_market">Market Overview</span></div>
+            <div class="cb">
+              <div class="market-meta">
+                <span>Quotes via <a href="https://www.tradingview.com/markets/" target="_blank" rel="noopener noreferrer">TradingView</a> (OANDA / FX) · Signal prices may differ.</span>
+                <span data-market-status role="status">Loading TradingView</span>
+              </div>
+              <ul class="market-symbols" data-market-symbols aria-label="Active instruments"></ul>
+              <div class="market-feed tradingview-widget-container">
+                <div class="tradingview-widget-container__widget"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -874,21 +879,6 @@ function doFilter(t,btn){sigFilt=t;document.querySelectorAll('.fil').forEach(b=>
 /* ── DASHBOARD ── */
 function rdrDash(){
   const dl=document.getElementById('dashLatest');if(dl&&allSigs[0])dl.innerHTML=sigHTML(allSigs[0],true);
-  const mv=document.getElementById('mktOv');if(mv){
-    // Fetch real bias from Railway HTF cache
-    (async () => { try {
-      const mktR = await safeFetch(`${API}/htf/overview`);
-      const mktD = await mktR.json();
-      const pairs = (mktD.pairs||[]).slice(0,6).map(x=>({
-        p: x.symbol,
-        b: x.bias==='BUY'?'Bullish': x.bias==='SELL'?'Bearish':'Neutral',
-        s: x.bias==='BUY'?78: x.bias==='SELL'?65:50
-      }));
-      if(pairs.length){
-        mv.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;">${pairs.map(x=>`<div style="display:flex;align-items:center;gap:10px;"><span style="font-family:'DM Mono',monospace;font-size:11px;width:68px;">${esc(x.p)}</span><div style="flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${parseInt(x.s)||50}%;background:${x.b==='Bullish'?'var(--green)':x.b==='Bearish'?'var(--red)':'var(--text3)'};border-radius:2px;"></div></div><span style="font-size:11px;color:${x.b==='Bullish'?'var(--green)':x.b==='Bearish'?'var(--red)':'var(--text2)'};">${esc(x.b)}</span></div>`).join('')}</div>`;
-      }
-    } catch(e){ /* keep existing layout on error */ } })();
-  }
 }
 
 /* ── ZONE MAP ── */
@@ -1335,5 +1325,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
   setTimeout(()=>{if(!_key){toast('⚠️ No license found. Redirecting...');setTimeout(()=>location.href='/login.html',1500);}},2000);
 });
 </script>
+<script src="./market-display.js" defer></script>
 </body>
 </html>
